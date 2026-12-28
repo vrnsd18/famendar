@@ -1,4 +1,4 @@
-# Puts the sample-data demo on GitHub Pages. Only runs in the original project, not in copies.
+# Puts the sample-data demo on GitHub Pages. Only runs in the original project once it is public, not in copies.
 name: Demo
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 concurrency: demo
 jobs:
   publish:
-    if: github.repository == 'vrnsd18/famendar'
+    if: github.repository == 'vrnsd18/famendar' && !github.event.repository.private
     runs-on: ubuntu-latest
     environment:
       name: github-pages
