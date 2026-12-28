@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Famendar">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Famendar</title><link rel="stylesheet" href="board.css"></head>
+<body>
+<div id="wall"></div>
+<header id="top">
+  <button class="tw" id="clock" aria-label="Switch day and night look"><span class="hd" id="time"></span><span class="lt"><b id="dow"></b><span class="s" id="md"></span></span></button>
+  <div class="tw" id="wx"><span id="wxi" aria-hidden="true"></span><span id="now"><span class="hd" id="temp"></span><span class="s" id="wxt">Loading weather</span></span><span id="sky" hidden></span></div>
+  <div class="tw" id="zones"></div>
+</header>
+<main>
+<section class="p" id="cal"><div id="ct"><span id="mo"><span class="hd" id="month"></span><button class="ar" id="prev" aria-label="Previous month">◀&#xFE0E;</button><button class="ar" id="next" aria-label="Next month">▶&#xFE0E;</button></span>
+  <span id="keys"></span><button class="err" id="calerr" hidden></button><button class="nav" id="connect" hidden>Connect Google Calendar</button><button class="ar" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="wk"></div><div class="days"></div><div id="agenda"></div></section>
+<section class="p r" id="add"><h2 class="hd"><span>Add event</span><span class="s" id="msg" aria-live="polite">Tap a day to pick it</span></h2>
+  <input class="f" id="what" maxlength="200" placeholder="What's happening?" aria-label="What's happening?" autocomplete="off" enterkeyhint="done">
+  <div class="row when"><input type="date" id="date" aria-label="Day" required><input type="time" id="hr" aria-label="Start time" required><button id="allday" aria-pressed="false">All day</button></div>
+  <div class="row" id="who"></div><div class="row c4" id="rep"></div>
+  <button id="save" class="go">Save event</button></section>
+<section class="p r" id="gro"><h2 class="hd"><span>Groceries</span><span class="s" id="count" aria-live="polite"></span></h2>
+  <button class="err" id="groerr" hidden></button><div id="items"></div><button class="f" id="addgro">Add an item</button></section>
+<div id="notes"></div>
+<p id="credit">Weather by Open-Meteo.com</p>
+</main>
+<div id="ov" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"></div></div>
+<script src="moon.js"></script><script src="board.js"></script></body></html>

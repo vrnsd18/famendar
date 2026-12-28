@@ -1,0 +1,24 @@
+{
+  "name": "famendar",
+  "version": "1.0.0",
+  "description": "Turn an old iPad into a shared family calendar for the fridge.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node scripts/demo.js --serve",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "PASSCODE": { "description": "Make up a passcode of 8 or more characters. Everyone in your household types it once on each device." },
+      "DB": { "description": "Holds your settings, notes and grocery list. Keep the suggested name." }
+    }
+  }
+}

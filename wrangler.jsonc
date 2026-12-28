@@ -1,0 +1,16 @@
+{
+  "name": "famendar",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Every hour at one minute past: erase expired notes, bought groceries and old failed sign-ins.
+  "triggers": { "crons": ["1 * * * *"] },
+  "observability": { "enabled": true },
+  // Every request, including pictures, goes through the passcode check first.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  // The id is a placeholder. Cloudflare fills in your own when it creates your database.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "famendar", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}

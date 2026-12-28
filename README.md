@@ -1,0 +1,101 @@
+# Famendar
+
+**Turn the old iPad in your drawer into a shared family calendar for the fridge.**
+
+No subscription.
+No home server.
+It runs in your own free Cloudflare account and works with Google Calendar.
+
+![Famendar at night on an iPad](docs/night.png)
+
+**[Try the demo](https://vrnsd18.github.io/famendar/)** with a made-up family. Nothing is saved.
+
+## What it does
+
+- Shows a month calendar for up to six people, each with a color.
+- Adds one-time and repeating events from the board, straight into Google Calendar.
+- Keeps a grocery list: type to add, tap to remove.
+- Gives each person a note that clears at midnight or stays until wiped.
+- Shows temperature, rain, humidity, sunset and moonset for your city.
+- Shows up to three extra clocks for family who live elsewhere.
+- Switches between a day and a night look at sunrise and sunset.
+
+![Famendar by day](docs/day.png)
+
+## Who it's for
+
+People under one roof who already use Google Calendar and own an iPad that's too old for new apps.
+Famendar is written for Safari on iOS 12 and later, and it also works on phones and computers.
+
+If you have a home server and want chores, meal plans and photos, look at [Prism](https://github.com/sandydargoport/prism).
+
+## Set it up
+
+You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and a free GitHub account.
+Use a computer for this part.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/vrnsd18/famendar)
+
+1. Press the button and make up a passcode of 8 or more characters.
+2. Open the address Cloudflare gives you and enter the passcode.
+3. Follow the setup page: names, city, then Google Calendar.
+4. On the iPad, open the same address in Safari, then tap Share and Add to Home Screen.
+5. In the iPad's settings, set Auto-Lock to Never, and keep it plugged in.
+
+Google Calendar is the longest step because Google makes you create a key.
+The setup page walks you through it and checks each calendar for you.
+You can skip it and add it later.
+
+## Update it
+
+The button makes your own copy on GitHub, so updates don't arrive by themselves.
+To get the latest version, run this in a clone of your copy:
+
+```bash
+git fetch https://github.com/vrnsd18/famendar main
+git checkout FETCH_HEAD -- src public migrations scripts test package.json package-lock.json
+git commit -m "Update Famendar"
+git push
+```
+
+Cloudflare then publishes it.
+Your settings, notes and groceries live in the database, so they stay.
+
+## Remove it
+
+1. On the setup page, tap Disconnect Google.
+2. In Google Cloud, delete the Famendar project, which also deletes its key.
+3. In Google Calendar, stop sharing your calendars with the Famendar address.
+4. In Cloudflare, delete the famendar Worker and the famendar D1 database.
+5. Delete your copy on GitHub and the icon on each device.
+
+## Privacy
+
+The author never receives your data.
+[PRIVACY.md](PRIVACY.md) lists what is stored, where, and for how long.
+
+## Good to know
+
+- Everyone shares one passcode, and anyone who has it can change the settings.
+- Weeks start on Sunday.
+- There are no reminders yet. For now, turn on notifications for the shared calendar in Google Calendar on each phone.
+
+## Work on it
+
+You need Node 22 or newer.
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs the one tool Famendar uses, Cloudflare's Wrangler |
+| `npm run demo` | Opens the demo at http://localhost:8788 |
+| `npm test` | Runs every test against a stand-in for Google |
+| `npm run dev` | Runs the full app locally; first copy `.dev.vars.example` to `.dev.vars` and change the passcode |
+
+The pages are plain HTML, CSS and JavaScript with no build step, because iOS 12 can't run most modern frameworks' output.
+
+Famendar was designed by Varun Sood and built with Claude Code.
+Weather data comes from [Open-Meteo](https://open-meteo.com/), which is free for non-commercial use.
+
+## License
+
+[MIT](LICENSE)

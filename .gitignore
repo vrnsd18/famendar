@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+demo-site/
+.dev.vars
+.env
+*.key.json
+.DS_Store

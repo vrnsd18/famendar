@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png"><title>Set up Famendar</title><link rel="stylesheet" href="setup.css"></head>
+<body><header><h1>Set up Famendar</h1><p>Do this once, on a computer if you can. Every device in your household then shows the same board.</p></header>
+<form id="house"><section><h2>1. Your household</h2><p class="s">Up to six people. Each gets a color and a spot for notes.</p>
+<div id="people"></div><button type="button" class="soft" id="more">Add a person</button></section>
+<section><h2>2. Your city</h2><p class="s">Sets the weather, sunset and time zone.</p>
+<div class="find" id="city"></div>
+<div class="pair"><label>Temperature<select id="unit"><option value="F">°F</option><option value="C">°C</option></select></label><label>Clock<select id="hours"><option value="12">7:00 PM</option><option value="24">19:00</option></select></label></div>
+<h3>Extra clocks</h3><p class="s">Up to three, for family who live elsewhere. Skip this if you don't need it.</p>
+<div id="clocks"></div><div class="find" id="clock"></div></section>
+<section><button class="go">Save household</button><p class="m" id="housemsg" role="status"></p></section></form>
+<section id="google" hidden><h2>3. Google Calendar</h2><p class="s">Optional. Without it you still have groceries, notes, weather and clocks.</p>
+<div id="unlinked"><ol>
+<li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project named Famendar.</li>
+<li>Open <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Google Calendar API</a> and choose Enable.</li>
+<li>Open <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener">Service accounts</a> and create one named famendar. Skip the optional steps.</li>
+<li>Open the new account, go to Keys, then Add key, Create new key, JSON. A file downloads.</li>
+<li>Choose that file here. It opens only the calendars you share with it.</li></ol>
+<label class="file">Choose the key file<input type="file" id="key" accept=".json,application/json"></label></div>
+<div id="linked" hidden><p>Connected. Share each calendar with this address, and pick <b>Make changes to events</b>:</p>
+<div class="copy"><code id="robot"></code><button type="button" class="soft" id="copy">Copy</button></div>
+<p class="s">In Google Calendar on a computer: point at a calendar, open its three dots, then Settings and sharing. Add the address under "Shared with". The Calendar ID is further down that page.</p>
+<div id="cals"></div><button type="button" class="go" id="savecals">Save and check calendars</button><button type="button" class="soft wide" id="unlink">Disconnect Google</button></div>
+<p class="m" id="googlemsg" role="status"></p></section>
+<section id="done" hidden><h2>4. Put it on the fridge</h2><p>On the iPad, open this page's address in Safari, enter your passcode, then tap Share and Add to Home Screen. Set Auto-Lock to Never and keep it plugged in.</p><a class="go" id="open" href="./">Open the board</a></section>
+<footer class="s">Weather and city search by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></footer>
+<script src="setup.js"></script></body></html>
