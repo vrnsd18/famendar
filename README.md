@@ -5,6 +5,7 @@
 No subscription.
 No home server.
 It runs in your own free Cloudflare account and works with Google Calendar.
+Everyone else in the house can open the same board on an iPhone, Android phone, Mac or Windows PC.
 
 ![Famendar at night on an iPad](docs/night.png)
 
@@ -24,8 +25,18 @@ It runs in your own free Cloudflare account and works with Google Calendar.
 
 ## Who it's for
 
-People under one roof who already use Google Calendar and own an iPad that's too old for new apps.
-Famendar is written for Safari on iOS 12 and later, and it also works on phones and computers.
+People under one roof who already use Google Calendar and have a spare screen, especially an iPad that's too old for new apps.
+
+## What it runs on
+
+Famendar is a web page, so there is nothing to install from an app store.
+
+| Device | What you see |
+|---|---|
+| iPad on its side, iOS 12 or later | The full board, which was designed for this screen |
+| iPhone or Android phone | A phone layout with the same calendar, groceries and notes |
+| Android tablet | The full board on its side if the browser window is at least 1024 pixels wide, otherwise the phone layout |
+| Mac or Windows PC | The full board at iPad size in the middle of the window |
 
 If you have a home server and want chores, meal plans and photos, look at [Prism](https://github.com/sandydargoport/prism).
 
@@ -39,8 +50,8 @@ Use a computer for this part.
 1. Press the button and make up a passcode of 8 or more characters.
 2. Open the address Cloudflare gives you and enter the passcode.
 3. Follow the setup page: names, city, then Google Calendar.
-4. On the iPad, open the same address in Safari, then tap Share and Add to Home Screen.
-5. In the iPad's settings, set Auto-Lock to Never, and keep it plugged in.
+4. On the iPad or an iPhone, open the same address in Safari, then tap Share and Add to Home Screen. On Android, open it in Chrome and choose Add to Home screen from the menu.
+5. On the fridge device, set the screen to stay on (Auto-Lock to Never on an iPad), and keep it plugged in.
 
 Google Calendar is the longest step because Google makes you create a key.
 The setup page walks you through it and checks each calendar for you.
