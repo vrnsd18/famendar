@@ -16,7 +16,7 @@
   var first = day.slice(0, 8) + '01';
   put('p1', 'Pottery class', plus(first, 1), '18:30', 90, 'weekly'); put('p2', 'Dentist', plus(first, 9), '10:00');
   put('p2', 'Soccer', plus(first, 4), '17:00', 60, 'weekly'); put('all', 'Cabin weekend', plus(first, 17), null, 0, 'once', 3);
-  put('all', 'Taco night', day, '19:00'); put('p1', 'Library', day, '16:15'); put('all', 'Movie night', plus(day, 2), '20:00', 120); put('all', 'Rent due', first, null, 0, 'monthly');
+  put('all', 'Taco night', day, '19:00'); put('p1', 'Library', day, '16:15'); put('p1', 'School drop-off', day, '08:00', 30); put('p2', 'Work from home', day, null); put('p2', 'Plumber visit', day, '10:30', 90); put('p1', 'Yoga', day, '12:00'); put('p2', 'Soccer practice', day, '16:00', 90); put('all', 'Movie night', plus(day, 2), '20:00', 120); put('all', 'Rent due', first, null, 0, 'monthly');
   if (many) { put('p3', 'Piano', plus(day, 1), '16:00'); put('p5', 'Book club', plus(day, 3), '11:00'); put('p6', 'Vet', plus(day, 4), '09:30'); put('p4', 'Night shift', plus(day, 5), '21:00', 480); }
   var groceries = ['Eggs', 'Tortillas', 'Cilantro', 'Oat milk', 'Coffee beans'].map(function (name) { return { id: ++n, name: name }; });
   var notes = { p1: { text: 'Package at the front desk', keep: false }, p2: { text: 'Wi-Fi password is on the router', keep: true } };
@@ -66,6 +66,8 @@
     // ?look=day or ?look=night, for screenshots.
     var want = (/look=(day|night)/.exec(location.search) || [])[1];
     if (want) setTimeout(function () { if (document.body.classList.contains('night') !== (want === 'night')) document.getElementById('clock').click(); }, 1500);
+    // ?open=day starts on today, hour by hour.
+    if (/open=day/.test(location.search)) setTimeout(function () { window.showDay(window.today); }, 1000);
     if (!/quiet/.test(location.search)) window.openMessage('Welcome to the demo', 'This is a made-up family. Tap anything: add an event, cross off groceries, leave a note, or tap the clock to switch between day and night. Nothing is saved.');
   });
 })();

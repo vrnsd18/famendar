@@ -15,8 +15,8 @@
 </header>
 <main>
 <section class="p" id="cal"><div id="ct"><span id="mo"><span class="hd" id="month"></span><button class="ar" id="prev" aria-label="Previous month">◀&#xFE0E;</button><button class="ar" id="next" aria-label="Next month">▶&#xFE0E;</button></span>
-  <span id="keys"></span><button class="err" id="calerr" hidden></button><button class="nav" id="connect" hidden>Connect Google Calendar</button><button class="ar" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
-  <div class="wk"></div><div class="days"></div><div id="agenda"></div></section>
+  <span id="keys"></span><button class="nav" id="back" hidden>Month</button><button class="err" id="calerr" hidden></button><button class="nav" id="connect" hidden>Connect Google Calendar</button><button class="ar" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="wk"></div><div class="days"></div><div id="agenda"></div><div id="dv"></div></section>
 <section class="p r" id="add"><h2 class="hd"><span>Add event</span><span class="s" id="msg" aria-live="polite">Tap a day to pick it</span></h2>
   <input class="f" id="what" maxlength="200" placeholder="What's happening?" aria-label="What's happening?" autocomplete="off" enterkeyhint="done">
   <div class="row when"><input type="date" id="date" aria-label="Day" required><input type="time" id="hr" aria-label="Start time" required><button id="allday" aria-pressed="false">All day</button></div>

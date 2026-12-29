@@ -86,18 +86,22 @@ function chip(e, day, size) {
   return b;
 }
 function drawCalendar() {
+  $('cal').classList.toggle('dayview', mode === 'day');
+  $('back').hidden = mode !== 'day';
+  $('prev').setAttribute('aria-label', mode === 'day' ? 'Previous day' : 'Previous month'); $('next').setAttribute('aria-label', mode === 'day' ? 'Next day' : 'Next month');
+  if (mode === 'day') { drawDay(); return; }
   var days = gridDays(), g = clear(document.querySelector('.days')), rows = days.length / 7, room = rows === 6 ? 2 : 3;
   g.style.gridTemplateRows = 'repeat(' + rows + ',1fr)';
   $('month').textContent = MONTHS[+view.slice(5) - 1] + ' ' + view.slice(0, 4);
   days.forEach(function (day) {
     var list = on(day), c = el('div', 'day' + (day.slice(0, 7) !== view ? ' off' : '') + (day === today ? ' now' : '') + (day === picked ? ' pick' : ''));
-    var hit = el('button', 'hit', null, function () { pick(day); });
+    var hit = el('button', 'hit', null, function () { showDay(day); });
     hit.setAttribute('aria-label', niceDay(day) + ', ' + list.length + (list.length === 1 ? ' event' : ' events'));
     hit.setAttribute('aria-pressed', day === picked);
     add(hit, el('span', 'n', +day.slice(8)));
     var v = el('div', 'evs'), shown = list.length > room ? room - 1 : list.length;
     list.slice(0, shown).forEach(function (e) { add(v, chip(e, day, list.length >= room ? '' : list.length === 1 ? ' tall one' : ' tall')); });
-    if (list.length > shown) add(v, el('button', 'ev more', '+' + (list.length - shown) + ' more', function () { openDay(day); }));
+    if (list.length > shown) add(v, el('button', 'ev more', '+' + (list.length - shown) + ' more', function () { showDay(day); }));
     add(g, add(c, hit, v));
   });
   drawAgenda(clear($('agenda')), picked);
@@ -112,6 +116,7 @@ function drawAgenda(box, day) {
   if (!list.length) add(box, el('p', '', 'Nothing planned'));
 }
 function pick(day) {
+  if (day !== picked) { slot = null; hint(); }
   picked = day; $('date').value = day;
   if (day.slice(0, 7) !== view) { go(day.slice(0, 7)); return; }
   drawCalendar();
@@ -129,9 +134,112 @@ async function loadEvents() {
     if (mine !== turn.events) return;
     message = e.message;
   }
-  $('keys').hidden = !!message || !connected; $('connect').hidden = connected;
+  problem = !!message; $('connect').hidden = connected;
   showError('calerr', message, message && eventsFor === month && eventsAt[month] ? clock12(eventsAt[month]) : '', loadEvents);
+  $('keys').hidden = problem || !connected;
   drawCalendar();
+}
+
+// ---- One day, hour by hour ----
+var mode = 'month', slot = null, problem = false, drawnDay = '', span = { from: 7, to: 22, row: 34 };
+function showDay(day) { mode = 'day'; hint(); pick(day); if (window.innerWidth < 1024) $('cal').scrollIntoView(); }
+function showMonth() { mode = 'month'; drawnDay = ''; slot = null; hint(); drawCalendar(); }
+function hourName(h) { return home.hours === 24 ? (h < 10 ? '0' : '') + h + ':00' : (h % 12 || 12) + (h < 12 || h === 24 ? ' AM' : ' PM'); }
+function mins(stamp, day) { return Math.max(0, Math.min(1440, (Date.parse(stamp + ':00Z') - Date.parse(day + 'T00:00:00Z')) / 60000)); }
+// Events that overlap sit side by side. Short ones count as tall as they are drawn.
+function lanes(list, least) {
+  var out = [], group = [], ends = [], until = -1;
+  function close() { group.forEach(function (x) { x.of = ends.length; }); group = []; ends = []; }
+  list.map(function (e) { var a = mins(e.start, picked), b = mins(e.end, picked); return { e: e, a: a, b: b, foot: Math.max(b, a + least) }; })
+    .sort(function (x, y) { return x.a - y.a || y.b - x.b; }).forEach(function (x) {
+      if (x.a >= until) close();
+      x.lane = 0; while (ends[x.lane] > x.a) x.lane++;
+      ends[x.lane] = x.foot; until = Math.max(group.length ? until : -1, x.foot); group.push(x); out.push(x);
+    });
+  close();
+  return out;
+}
+function block(x, named, tight) {
+  var e = x.e, high = Math.max(20, (x.b - x.a) / 60 * span.row - 2), b = el('button', 'bl ' + person(e.who).color + (high < 34 ? ' slim' : ''), null, function () { openEvent(e); });
+  var starts = e.start.slice(0, 10) === picked, ends = e.end.slice(0, 10) === picked || x.b === 1440 && e.end.slice(11) === '00:00';
+  var when = !starts ? 'until ' + clock12(e.end.slice(11)) : clock12(e.start.slice(11)) + (high < 34 ? '' : ' to ' + clock12(e.end.slice(11)) + (ends ? '' : ' tomorrow'));
+  if (tight) { when = starts ? short12(e.start.slice(11)) : ''; b.classList.add('tight'); if (x.of > 1) b.classList.add('thin'); }
+  b.style.top = (x.a / 60 - span.from) * span.row + 1 + 'px'; b.style.height = high + 'px';
+  b.style.left = x.lane / x.of * 100 + '%'; b.style.width = 'calc(' + 100 / x.of + '% - 4px)';
+  return add(b, el('b', '', e.title), el('span', '', (named ? person(e.who).name + ', ' : '') + when));
+}
+function drawDay() {
+  var box = $('dv'), old = $('hours'), top = old && drawnDay === picked ? old.scrollTop : null, wide = window.innerWidth >= 1024, who = owners(), list = on(picked);
+  var apart = who.length > 0 && (wide || who.length <= 4); // more columns than that are too narrow to read on a phone, so names go on the events instead
+  $('month').textContent = niceDay(picked);
+  clear(box);
+  var strip = add(box, el('div', 'strip')).lastChild, sunday = plus(picked, -utc(picked).getUTCDay());
+  DAYS.forEach(function (name, i) {
+    var day = plus(sunday, i), n = on(day), b = el('button', 'sd' + (day === today ? ' now' : '') + (day === picked ? ' pick' : ''), null, function () { pick(day); }), dots = el('span', 'dots');
+    n.slice(0, 4).forEach(function (e) { add(dots, el('i', person(e.who).color)); });
+    b.setAttribute('aria-label', niceDay(day) + ', ' + n.length + (n.length === 1 ? ' event' : ' events')); b.setAttribute('aria-pressed', day === picked);
+    add(strip, add(b, el('span', 'wd', name), el('span', 'sn', +day.slice(8)), dots));
+  });
+  var cols = apart ? who : [null], grid = 'repeat(' + cols.length + ',minmax(0,1fr))';
+  var tight = apart && (cols.length > 4 || !wide);
+  function mine(p) { return function (e) { return !p || e.who === p.id; }; }
+  if (apart) {
+    var heads = add(box, el('div', 'heads' + (tight ? ' tight' : ''))).lastChild; heads.style.gridTemplateColumns = grid;
+    cols.forEach(function (p) { add(heads, el('span', 'key ' + p.color, p.name)); });
+  }
+  var whole = list.filter(function (e) { return e.allDay; }), timed = list.filter(function (e) { return !e.allDay; });
+  if (whole.length) {
+    var ad = add(box, el('div', 'ad')).lastChild, cells = el('div', 'adc' + (apart ? ' apart' : '')); add(ad, el('span', 'gut', 'All day'), cells);
+    if (apart) cells.style.gridTemplateColumns = grid;
+    cols.forEach(function (p) {
+      var cell = apart ? el('div') : cells;
+      whole.filter(mine(p)).forEach(function (e) { add(cell, el('button', 'ev ' + person(e.who).color, null, function () { openEvent(e); })); add(cell.lastChild, el('span', '', e.title)); });
+      if (apart) add(cells, cell);
+    });
+  }
+  // 7 AM to 10 PM fits on one screen; earlier or later events stretch the day.
+  span.from = 7; span.to = 22;
+  timed.forEach(function (e) { span.from = Math.min(span.from, Math.floor(mins(e.start, picked) / 60)); span.to = Math.max(span.to, Math.ceil(mins(e.end, picked) / 60)); });
+  var hours = el('div'), day = el('div', 'dayc'), body = el('div', 'cols'); hours.id = 'hours'; add(box, add(hours, day));
+  span.row = wide ? Math.max(29, Math.floor((hours.clientHeight - 18) / (span.to - span.from) * 10) / 10)
+    : Math.max(32, Math.min(46, Math.floor((window.innerHeight - (hours.getBoundingClientRect().top - $('cal').getBoundingClientRect().top) - 32) / (span.to - span.from))));
+  day.style.height = (span.to - span.from) * span.row + 'px';
+  for (var h = span.from; h <= span.to; h++) (function (h) {
+    var y = (h - span.from) * span.row, l = el('span', 'gut hl', hourName(h)); l.style.top = y + 'px';
+    var rule = el('i', 'line'); rule.style.top = y + 'px'; add(day, l, rule);
+    if (h === span.to) return;
+    var hm = (h < 10 ? '0' : '') + h + ':00', b = el('button', 'hr', null, function () { useSlot(hm); });
+    b.setAttribute('aria-label', 'Add an event at ' + hourName(h)); b.style.top = y + 'px'; b.style.height = span.row + 'px'; add(day, b);
+  })(h);
+  var line = el('div'); line.id = 'nowline'; add(day, line); // behind the events, so it never crosses out a name
+  body.style.gridTemplateColumns = grid;
+  cols.forEach(function (p) {
+    var c = el('div', 'col'); lanes(timed.filter(mine(p)), 21 / span.row * 60).forEach(function (x) { add(c, block(x, !apart, tight)); }); add(body, c);
+  });
+  add(day, body);
+  if (slot) {
+    var at = +slot.slice(0, 2) + +slot.slice(3) / 60;
+    if (at >= span.from && at < span.to) { var g = el('div', 'ghost', 'New event at ' + clock12(slot)); g.style.top = (at - span.from) * span.row + 1 + 'px'; g.style.height = span.row - 2 + 'px'; add(day, g); }
+  }
+  if (!list.length) add(day, add(el('p', 'free'), el('span', '', connected ? 'Nothing planned. Tap an hour to add something.' : 'Connect Google Calendar to see and add events.')));
+  placeNow();
+  if (top !== null) hours.scrollTop = top;
+  else {
+    var focus = picked === today ? +hmOf(new Date()).slice(0, 2) - 2 : timed.length ? mins(timed[0].start, picked) / 60 - 1 : 7;
+    hours.scrollTop = (focus - span.from) * span.row;
+  }
+  drawnDay = picked;
+}
+function placeNow() {
+  var line = $('nowline'); if (!line) return;
+  var hm = hmOf(new Date()), at = +hm.slice(0, 2) + +hm.slice(3) / 60;
+  line.hidden = picked !== today || at < span.from || at > span.to;
+  line.style.top = (at - span.from) * span.row + 'px';
+}
+function useSlot(hm) {
+  slot = hm; $('hr').value = hm; $('date').value = picked; setAllDay(false); drawCalendar();
+  say(niceDay(picked) + ', ' + clock12(hm));
+  if (window.innerWidth < 1024) $('add').scrollIntoView({ behavior: 'smooth' });
 }
 
 // ---- Choices shown as a row of buttons ----
@@ -148,7 +256,8 @@ function choices(box, options, current, set) {
 // ---- Add event ----
 var draft = { who: '', repeat: 'once', allDay: false };
 var msgTimer;
-function say(text) { $('msg').textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(function () { $('msg').textContent = 'Tap a day to pick it'; }, 6000); }
+function say(text) { $('msg').textContent = text; clearTimeout(msgTimer); msgTimer = setTimeout(hint, 6000); }
+function hint() { clearTimeout(msgTimer); $('msg').textContent = mode === 'day' ? 'Tap an hour to pick it' : 'Tap a day to pick it'; }
 function setAllDay(x) { draft.allDay = x; $('allday').className = x ? 'on' : ''; $('allday').setAttribute('aria-pressed', x); $('hr').disabled = x; }
 function resetDraft() {
   draft.who = owners().length ? owners()[owners().length - 1].id : ''; draft.repeat = 'once'; $('what').value = ''; setAllDay(false);
@@ -164,7 +273,7 @@ async function saveEvent() {
   $('save').disabled = true; $('save').textContent = 'Saving';
   try {
     await api('POST', 'events', { title: title, date: $('date').value, time: $('hr').value.slice(0, 5), minutes: 60, allDay: draft.allDay, who: draft.who, repeat: draft.repeat });
-    say('Added'); resetDraft();
+    say('Added'); resetDraft(); slot = null;
     await loadEvents();
   } catch (e) { $('msg').textContent = 'Not saved'; openMessage('Not saved', e.message); }
   $('save').disabled = false; $('save').textContent = 'Save event';
@@ -182,7 +291,6 @@ function openSheet(title) {
 }
 function closeSheet() { $('ov').hidden = true; clear($('sheet')); if (opener && opener.focus && document.contains(opener)) opener.focus(); opener = null; }
 function openMessage(title, text) { add(openSheet(title), el('p', '', text)); }
-function openDay(day) { drawAgenda(openSheet(niceDay(day)), day); }
 function statusLine() {
   var s = el('p', 'status'); s.setAttribute('role', 'status');
   s.show = function (text, bad) { s.textContent = text; s.className = 'status' + (bad ? ' err' : ''); };
@@ -417,6 +525,7 @@ function tickClock() {
     if (wasMonth) view = day.slice(0, 7);
     drawCalendar(); refresh(); loadWeather();
   }
+  if (mode === 'day') placeNow();
   look();
 }
 
@@ -443,8 +552,22 @@ setInterval(wake, 60000);
 // ---- Buttons and swipes ----
 $('clock').onclick = function () { var l = look(); forced = { night: !l.night, auto: l.auto }; look(); };
 $('gear').onclick = $('connect').onclick = function () { location.href = 'setup'; };
-$('prev').onclick = function () { step(-1); };
-$('next').onclick = function () { step(1); };
+function move(n) { if (mode === 'day') pick(plus(picked, n)); else step(n); }
+$('prev').onclick = function () { move(-1); };
+$('next').onclick = function () { move(1); };
+$('back').onclick = showMonth;
+$('hr').onchange = function () { if (slot && this.value) { slot = this.value.slice(0, 5); drawCalendar(); } };
+var touch = null;
+$('dv').addEventListener('touchstart', function (e) { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+$('dv').addEventListener('touchend', function (e) {
+  if (!touch) return;
+  var dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y; touch = null;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < 40) move(dx < 0 ? 1 : -1);
+}, { passive: true });
+// On the wall, go back to the month once nobody has touched it for a while.
+var touchedAt = Date.now();
+['touchstart', 'mousedown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { touchedAt = Date.now(); }, { passive: true }); });
+setInterval(function () { if (mode === 'day' && window.innerWidth >= 1024 && $('ov').hidden && !$('what').value && Date.now() - touchedAt > 5 * 60000) { slot = null; showMonth(); } }, 10000);
 $('month').onclick = function () { pick(today); };
 $('allday').onclick = function () { setAllDay(!draft.allDay); };
 $('date').onchange = function () { if (this.value) pick(this.value); };
@@ -453,6 +576,8 @@ $('what').onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
 $('addgro').onclick = function () { openGroceries(true); };
 $('ov').onclick = function (e) { if (e.target === this) closeSheet(); };
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ov').hidden) closeSheet(); });
+var lastWidth = window.innerWidth; // phones change height as the address bar hides, which is no reason to redraw
+window.addEventListener('resize', function () { if (window.innerWidth === lastWidth) return; lastWidth = window.innerWidth; if (home && mode === 'day') drawCalendar(); });
 // iOS leaves the page pushed up after its keyboard closes.
 document.addEventListener('focusout', function () { setTimeout(function () { if (window.innerWidth >= 1024 && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.scrollTo(0, 0); }, 60); });
 

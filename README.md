@@ -15,6 +15,7 @@ It runs in your own free Cloudflare account.
 ## What it does
 
 - Shows a month calendar for up to six people, each with a color.
+- Opens any day hour by hour when you tap it, with a column for each person, so you can see who's free at 4.
 - Adds one-time and repeating events from the board, straight into Google Calendar.
 - Keeps a grocery list: type to add, tap to remove.
 - Gives each person a note that clears at midnight or stays until wiped.
@@ -23,6 +24,8 @@ It runs in your own free Cloudflare account.
 - Switches between a day and a night look at sunrise and sunset.
 
 ![Famendar by day](docs/day.png)
+
+![One day, with a column for each person](docs/day-view.png)
 
 ## What it adds to Google Calendar
 
