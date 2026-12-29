@@ -118,7 +118,7 @@ $('copy').onclick = function () {
   range.selectNodeContents($('robot')); sel.removeAllRanges(); sel.addRange(range);
   this.textContent = document.execCommand('copy') ? 'Copied' : 'Press Cmd+C';
 };
-var STATES = { ready: 'Ready', 'read-only': 'Can see it, but can\'t add events. Change its sharing to "Make changes to events"', 'not-shared': "Can't find it. Check the ID, and that it's shared with the address above" };
+var STATES = { ready: 'Ready', 'read-only': 'Can see it, but can\'t add events. Change its sharing to "Make changes and see event details"', 'not-shared': "Can't find it. Check the ID, and that it's shared with the address above" };
 function drawCalendars(states) {
   var box = clear($('cals'));
   home.people.map(function (p) { return { who: p.id, name: p.name, color: p.color, get: p.calendar, set: function (v) { p.calendar = v; } }; })

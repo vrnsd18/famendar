@@ -14,13 +14,13 @@
 <div id="unlinked"><ol>
 <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project named Famendar.</li>
 <li>Open <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Google Calendar API</a> and choose Enable.</li>
-<li>Open <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener">Service accounts</a> and create one named famendar. Skip the optional steps.</li>
-<li>Open the new account, go to Keys, then Add key, Create new key, JSON. A file downloads.</li>
+<li>Open <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" rel="noopener">Service accounts</a> and press Create service account. Name it famendar, skip the optional steps and press Done.</li>
+<li>Click its email address, then Keys, Add key, Create new key, JSON and Create. A file downloads.</li>
 <li>Choose that file here. It opens only the calendars you share with it.</li></ol>
 <label class="file">Choose the key file<input type="file" id="key" accept=".json,application/json"></label></div>
-<div id="linked" hidden><p>Connected. Share each calendar with this address, and pick <b>Make changes to events</b>:</p>
+<div id="linked" hidden><p>Connected. Share each calendar with this address, and pick <b>Make changes and see event details</b>:</p>
 <div class="copy"><code id="robot"></code><button type="button" class="soft" id="copy">Copy</button></div>
-<p class="s">In Google Calendar on a computer: point at a calendar, open its three dots, then Settings and sharing. Add the address under "Shared with". The Calendar ID is further down that page.</p>
+<p class="s">In Google Calendar on a computer: point at a calendar, open its three dots, then Settings and sharing. Under "Shared with", press Add people and groups, paste the address and press Send. The Calendar ID is further down that page. For your main calendar, it's your Gmail address.</p>
 <div id="cals"></div><button type="button" class="go" id="savecals">Save and check calendars</button><button type="button" class="soft wide" id="unlink">Disconnect Google</button></div>
 <p class="m" id="googlemsg" role="status"></p></section>
 <section id="done" hidden><h2>4. Put it on the fridge</h2><p>On the iPad, open this page's address in Safari, enter your passcode, then tap Share and Add to Home Screen. Set Auto-Lock to Never and keep it plugged in.</p><a class="go" id="open" href="./">Open the board</a></section>
