@@ -2,10 +2,11 @@
 
 **Turn the old iPad in your drawer into a shared family calendar for the fridge.**
 
-No subscription.
-No home server.
-It runs in your own free Cloudflare account and works with Google Calendar.
-Everyone else in the house can open the same board on an iPhone, Android phone, Mac or Windows PC.
+**Also runs on iPhone, Android phones and tablets, Mac and Windows.**
+
+Your family's Google Calendars, groceries, notes and weather share one screen that everyone at home can read and change.
+There's no subscription and no home server.
+It runs in your own free Cloudflare account.
 
 ![Famendar at night on an iPad](docs/night.png)
 
@@ -22,6 +23,22 @@ Everyone else in the house can open the same board on an iPhone, Android phone, 
 - Switches between a day and a night look at sunrise and sunset.
 
 ![Famendar by day](docs/day.png)
+
+## What it adds to Google Calendar
+
+Your events stay in Google Calendar, so everyone keeps using the calendar app on their phone.
+Famendar puts the rest of the household around them:
+
+| On the fridge | What it's for |
+|---|---|
+| One board for everyone | Each person's calendar in their own color, with no Google sign-in on the shared screen |
+| Groceries | Anyone walking past can add an item, and a tap removes it |
+| A note for each person | "Package at the front desk," gone by morning or kept until wiped |
+| Weather, sunset and moonset | A look before you leave the house |
+| Family clocks | The time where your parents or friends live |
+| Day and night looks | Bright by day, dark in the kitchen at night |
+
+Google Calendar still does the jobs it's good at, such as reminders, invitations and search.
 
 ## Who it's for
 
