@@ -44,6 +44,8 @@ Google Calendar still does the jobs it's good at, such as reminders, invitations
 
 People under one roof who already use Google Calendar and have a spare screen, especially an iPad that's too old for new apps.
 
+If you have a home server and want chores, meal plans and photos, look at [Prism](https://github.com/sandydargoport/prism).
+
 ## What it runs on
 
 Famendar is a web page, so there is nothing to install from an app store.
@@ -54,8 +56,6 @@ Famendar is a web page, so there is nothing to install from an app store.
 | iPhone or Android phone | A phone layout with the same calendar, groceries and notes |
 | Android tablet | The full board on its side if the browser window is at least 1024 pixels wide, otherwise the phone layout |
 | Mac or Windows PC | The full board at iPad size in the middle of the window |
-
-If you have a home server and want chores, meal plans and photos, look at [Prism](https://github.com/sandydargoport/prism).
 
 ## Set it up
 
